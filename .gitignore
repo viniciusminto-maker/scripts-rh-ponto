@@ -1,0 +1,39 @@
+# ===== Segredos / configuração local (NUNCA versionar) =====
+config.ini
+config.json
+config.yml
+config.yaml
+tunnel_config.json
+sincronizador*config.json
+*.env
+.env
+*.secret
+*.key
+*.pem
+*.pfx
+mfa.chave
+# mantém os exemplos
+!*.example.*
+
+# ===== Dados reais de cliente (LGPD) =====
+*.csv
+*.xlsx
+*.xls
+*.pdf
+*.p7s
+*.afd
+AFD_*.txt
+*_AFD_*.txt
+
+# ===== Binários / build / dependências =====
+*.exe
+*.zip
+*.rar
+*.7z
+*.pyc
+__pycache__/
+build/
+dist/
+node_modules/
+target/
+*.log
