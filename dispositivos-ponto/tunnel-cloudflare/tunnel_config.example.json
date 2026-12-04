@@ -1,0 +1,24 @@
+{
+  "api_config": {
+    "login_url": "https://faceum-api.dtfaceum.com/api/user/login",
+    "device_url": "https://faceum-api.dtfaceum.com/api/facialRecognitionDevice",
+    "username": "usuario@empresa.com.br",
+    "password": "SUA_SENHA_AQUI"
+  },
+  "devices": [
+    {
+      "device_id": "controlid2",
+      "identification": "0002controlid2",
+      "local_ip": "127.0.0.1",
+      "local_port": "80",
+      "user_device": "admin",
+      "password_device": "admin",
+      "latitude": -11.150352,
+      "longitude": -50.170807,
+      "timezone": "America/Sao_Paulo",
+      "tunnel_url": "https://seu-tunel.trycloudflare.com",
+      "afd_serial_number": 59,
+      "device_type": 0
+    }
+  ]
+}

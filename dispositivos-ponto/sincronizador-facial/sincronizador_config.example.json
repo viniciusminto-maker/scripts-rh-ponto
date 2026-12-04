@@ -1,0 +1,64 @@
+{
+  "devices": [
+    {
+      "id": "device_1",
+      "description": "REP_01",
+      "tipo": "controlid",
+      "ip": "http://127.0.0.1:3500",
+      "user": "admin",
+      "password": "admin"
+    },
+    {
+      "id": "device_2",
+      "description": "EVO",
+      "tipo": "aiface",
+      "ip": "http://127.0.0.1",
+      "user": "admin",
+      "password": "12345"
+    },
+    {
+      "id": "device_3",
+      "description": "Intelbras",
+      "tipo": "rpc2",
+      "ip": "http://127.0.0.1:1510",
+      "user": "admin",
+      "password": "SUA_SENHA_AQUI"
+    }
+  ],
+  "mydhas": {
+    "username": "usuario@empresa.com.br",
+    "password": "SUA_SENHA_AQUI",
+    "company": "suporte",
+    "tenantId": 10011
+  },
+  "database": {
+    "server": "localhost,1433",
+    "database": "MEU_BANCO",
+    "username": "suporte",
+    "password": "SUA_SENHA_AQUI"
+  },
+  "import": {
+    "start_date": "2026-08-01T00:00:00",
+    "end_date": "2026-08-31T23:59:59",
+    "keep_clocking": true,
+    "keep_activities": true,
+    "keep_schedules": true,
+    "keep_turnarounds": true,
+    "keep_allowances": true,
+    "keep_parameters": true
+  },
+  "auto_sync": {
+    "enabled": true,
+    "interval_hours": 1,
+    "run_on_start": true,
+    "run_ponto": true,
+    "run_cadastros": false,
+    "periodo": "mes_atual",
+    "interval_minutes": 30
+  },
+  "general": {
+    "batch_size": 1,
+    "pause_between": 0.3,
+    "timeout": 15
+  }
+}

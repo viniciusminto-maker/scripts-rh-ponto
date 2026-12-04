@@ -1,0 +1,14 @@
+{
+  "name": "tunnel-manager",
+  "version": "1.0.0",
+  "description": "Gerenciador de túneis SSH para dispositivos de reconhecimento facial",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "config": "node index.js --config"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "localtunnel": "^2.0.2"
+  }
+}
