@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download e Import AFD</title>
+  <style>
+    #afd-root {
+      --bg: #0f1512;
+      --panel: #161d19;
+      --line: #2a352f;
+      --text: #e7ece9;
+      --muted: #8ba396;
+      --accent: #3ddc84;
+      --accent-dim: #1f7a4c;
+      --err: #ff6b6b;
+      --mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+      font-family: var(--mono);
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px 16px;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    #afd-root * { box-sizing: border-box; }
+
+    .afd-wrap { max-width: 600px; margin: 0 auto; }
+
+    .afd-eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .afd-title {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+    .afd-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 28px;
+      line-height: 1.5;
+    }
+
+    .afd-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .afd-field { margin-bottom: 14px; }
+    .afd-field:last-child { margin-bottom: 0; }
+    .afd-label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+    .afd-input {
+      width: 100%;
+      background: #0c1210;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .afd-input:focus { border-color: var(--accent-dim); }
+    .afd-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .afd-row .afd-field { flex: 1; min-width: 120px; }
+
+    .afd-scheme {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .afd-chip {
+      font-size: 11px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      cursor: pointer;
+      background: transparent;
+      user-select: none;
+    }
+    .afd-chip.active {
+      border-color: var(--accent-dim);
+      color: var(--accent);
+      background: rgba(61,220,132,0.08);
+    }
+
+    .afd-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #06120a;
+      border: none;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 13px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: filter .15s, transform .05s;
+    }
+    .afd-btn:hover { filter: brightness(1.08); }
+    .afd-btn:active { transform: translateY(1px); }
+    .afd-btn:disabled {
+      background: var(--line);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .afd-btn.secondary {
+      background: var(--accent-dim);
+      color: white;
+    }
+
+    .afd-log {
+      background: #0a0f0d;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--muted);
+      min-height: 90px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .afd-log .ok { color: var(--accent); }
+    .afd-log .err { color: var(--err); }
+    .afd-log .dim { color: #556158; }
+
+    .afd-log-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin: 20px 0 8px;
+    }
+
+    .afd-content-wrap {
+      background: #0a0f0d;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      max-height: 400px;
+      overflow: auto;
+    }
+    .afd-content {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .afd-note {
+      font-size: 11.5px;
+      color: #6c7c72;
+      line-height: 1.6;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .afd-note code {
+      background: #0c1210;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--muted);
+    }
+
+    .afd-dl {
+      display: none;
+      margin-top: 12px;
+      text-align: center;
+      padding: 10px;
+      border: 1px dashed var(--accent-dim);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .afd-dl.show { display: block; }
+
+    .afd-checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .afd-checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .afd-checkbox-group input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+    .afd-import-section {
+      margin-top: 20px;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="afd-root"></div>
+  <script>
+    (function() {
+      const root = document.getElementById('afd-root');
+
+      root.innerHTML = `
+        <div class="afd-wrap">
+          <div class="afd-eyebrow">REP &middot; AFD</div>
+          <h1 class="afd-title">Baixar e Importar AFD</h1>
+          <p class="afd-sub">Conecta ao relógio de ponto na rede local, baixa o AFD e o envia para o MyDhas (importação).</p>
+
+          <div class="afd-panel">
+            <div class="afd-field">
+              <label class="afd-label">Host / IP do relógio</label>
+              <input class="afd-input" id="afd-host" placeholder="127.0.0.1" />
+              <div class="afd-scheme">
+                <button type="button" class="afd-chip active" data-scheme="http">http://</button>
+                <button type="button" class="afd-chip" data-scheme="https">https://</button>
+              </div>
+            </div>
+            <div class="afd-row">
+              <div class="afd-field">
+                <label class="afd-label">Login</label>
+                <input class="afd-input" id="afd-user" placeholder="admin" />
+              </div>
+              <div class="afd-field">
+                <label class="afd-label">Senha</label>
+                <input class="afd-input" id="afd-pass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" />
+              </div>
+            </div>
+            <div class="afd-field" style="margin-top:16px;">
+              <button class="afd-btn" id="afd-run">Baixar AFD</button>
+            </div>
+            <a class="afd-dl" id="afd-dl">&#8595; Salvar AFD.txt</a>
+
+            <!-- Área de importação -->
+            <div class="afd-import-section" id="import-section" style="display:none;">
+              <div class="afd-field">
+                <label class="afd-label">Cookie de Sessão MyDhas</label>
+                <input class="afd-input" id="mydhas-cookie" placeholder="session=...; session_chunks=...; webKeys=...; serialNumber=..." />
+                <div style="font-size:10px; color:var(--muted); margin-top:4px;">Copie o cookie da aba Network (F12) ou do console com <code>document.cookie</code></div>
+              </div>
+              <div class="afd-field">
+                <label class="afd-label">Employee IDs (separados por vírgula)</label>
+                <input class="afd-input" id="employee-ids" placeholder="13,44,2,7,..." value="13,44,2,7,8,9,10,11,12,14,15,16,23,20,21,22,24,27,43,32,3,4,5,41,17,18,19,26,25,39" />
+              </div>
+              <div class="afd-row">
+                <div class="afd-field">
+                  <label class="afd-label">Data Início</label>
+                  <input class="afd-input" id="start-date" type="datetime-local" value="2026-01-01T00:00" />
+                </div>
+                <div class="afd-field">
+                  <label class="afd-label">Data Fim</label>
+                  <input class="afd-input" id="end-date" type="datetime-local" value="2026-05-01T00:00" />
+                </div>
+              </div>
+              <div class="afd-field">
+                <label class="afd-label">Opções</label>
+                <div class="afd-checkbox-group">
+                  <label><input type="checkbox" id="keepClocking" checked /> Manter marcações</label>
+                  <label><input type="checkbox" id="keepActivities" checked /> Manter atividades</label>
+                  <label><input type="checkbox" id="keepSchedules" checked /> Manter escalas</label>
+                  <label><input type="checkbox" id="keepTurnarounds" checked /> Manter turnos</label>
+                  <label><input type="checkbox" id="keepAllowances" checked /> Manter adicionais</label>
+                  <label><input type="checkbox" id="keepParameters" checked /> Manter parâmetros</label>
+                </div>
+              </div>
+              <div class="afd-field" style="margin-top:16px;">
+                <button class="afd-btn secondary" id="afd-import">Enviar para MyDhas</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="afd-log-label">Log</div>
+          <div class="afd-log" id="afd-log"><span class="dim">Aguardando execução...</span></div>
+
+          <div class="afd-content-wrap" id="afd-content-wrap" style="display:none;">
+            <div class="afd-log-label">Conteúdo do AFD</div>
+            <pre class="afd-content" id="afd-content"></pre>
+          </div>
+
+          <div class="afd-note">
+            <strong>Fluxo:</strong> primeiro baixe o AFD do relógio. Depois, preencha os dados do MyDhas (cookie, IDs, datas) e clique em "Enviar para MyDhas". O arquivo será enviado via multipart/form-data, igual à requisição original.
+          </div>
+        </div>
+      `;
+
+      let scheme = 'http';
+      let currentBlob = null; // guarda o blob baixado
+
+      root.querySelectorAll('.afd-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          root.querySelectorAll('.afd-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          scheme = chip.dataset.scheme;
+        });
+      });
+
+      const logEl = root.querySelector('#afd-log');
+      const dlEl = root.querySelector('#afd-dl');
+      const btn = root.querySelector('#afd-run');
+      const importBtn = root.querySelector('#afd-import');
+      const importSection = root.querySelector('#import-section');
+      const contentWrap = root.querySelector('#afd-content-wrap');
+      const contentPre = root.querySelector('#afd-content');
+
+      function log(msg, cls) {
+        const line = document.createElement('div');
+        if (cls) line.className = cls;
+        line.textContent = msg;
+        if (logEl.querySelector('.dim') && logEl.children.length === 1 && logEl.textContent.includes('Aguardando')) {
+          logEl.innerHTML = '';
+        }
+        logEl.appendChild(line);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function resetLog() {
+        logEl.innerHTML = '';
+        dlEl.classList.remove('show');
+        contentWrap.style.display = 'none';
+        contentPre.textContent = '';
+        importSection.style.display = 'none';
+        currentBlob = null;
+      }
+
+      async function login(baseUrl, usuario, senha) {
+        log('Tentando autenticação...');
+        const res = await fetch(`${baseUrl}/login.fcgi`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login: usuario, password: senha })
+        });
+        if (!res.ok) {
+          throw new Error(`login.fcgi retornou HTTP ${res.status}`);
+        }
+        const dados = await res.json();
+        if (!dados.session) {
+          throw new Error(`Resposta inesperada: ${JSON.stringify(dados)}`);
+        }
+        return dados.session;
+      }
+
+      async function baixarMetodo1(baseUrl, session) {
+        log('Tentando get_afd.fcgi...');
+        try {
+          const res = await fetch(`${baseUrl}/get_afd.fcgi`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session })
+          });
+          if (!res.ok) {
+            log(`get_afd.fcgi respondeu HTTP ${res.status}`, 'err');
+            return null;
+          }
+          const blob = await res.blob();
+          if (blob.size > 0) return blob;
+          log('get_afd.fcgi retornou vazio.', 'err');
+          return null;
+        } catch (e) {
+          log(`get_afd.fcgi falhou na rede: ${e.message}`, 'err');
+          return null;
+        }
+      }
+
+      async function baixarMetodo2(baseUrl, session) {
+        log('Tentando export_afd.fcgi...');
+        const url = `${baseUrl}/export_afd.fcgi?session=${encodeURIComponent(session)}&mode=671`;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          });
+          if (!res.ok) {
+            log(`export_afd.fcgi respondeu HTTP ${res.status}`, 'err');
+            return null;
+          }
+          const blob = await res.blob();
+          if (blob.size > 0) return blob;
+          log('export_afd.fcgi retornou vazio.', 'err');
+          return null;
+        } catch (e) {
+          log(`export_afd.fcgi falhou na rede: ${e.message}`, 'err');
+          return null;
+        }
+      }
+
+      function offerDownload(blob) {
+        const url = URL.createObjectURL(blob);
+        dlEl.href = url;
+        dlEl.download = 'AFD.txt';
+        dlEl.classList.add('show');
+      }
+
+      // --- Importação para MyDhas ---
+      async function importToMyDhas(blob) {
+        const cookie = root.querySelector('#mydhas-cookie').value.trim();
+        if (!cookie) {
+          log('Cookie do MyDhas é obrigatório.', 'err');
+          return;
+        }
+
+        const employeeIdsRaw = root.querySelector('#employee-ids').value;
+        const employeeIds = employeeIdsRaw.split(',').map(s => s.trim()).filter(s => s);
+        if (employeeIds.length === 0) {
+          log('Informe pelo menos um Employee ID.', 'err');
+          return;
+        }
+
+        const startDate = root.querySelector('#start-date').value;
+        const endDate = root.querySelector('#end-date').value;
+        if (!startDate || !endDate) {
+          log('Informe as datas de início e fim.', 'err');
+          return;
+        }
+
+        // Monta FormData
+        const formData = new FormData();
+        employeeIds.forEach(id => formData.append('employeeIds', id));
+        formData.append('keepClocking', root.querySelector('#keepClocking').checked ? 'true' : 'false');
+        formData.append('keepActivities', root.querySelector('#keepActivities').checked ? 'true' : 'false');
+        formData.append('keepSchedules', root.querySelector('#keepSchedules').checked ? 'true' : 'false');
+        formData.append('keepTurnarounds', root.querySelector('#keepTurnarounds').checked ? 'true' : 'false');
+        formData.append('keepAllowances', root.querySelector('#keepAllowances').checked ? 'true' : 'false');
+        formData.append('keepParameters', root.querySelector('#keepParameters').checked ? 'true' : 'false');
+        // Converter para o formato ISO com milissegundos? A API aceita "2026-01-01T00:00:00" (sem milissegundos)
+        // O input datetime-local já retorna "YYYY-MM-DDTHH:mm", precisamos adicionar ":00"
+        const start = startDate + ':00';
+        const end = endDate + ':00';
+        formData.append('startDate', start);
+        formData.append('endDate', end);
+        formData.append('importFromFile', 'true');
+        formData.append('importFromEquipment', 'false');
+        // Anexa o arquivo
+        formData.append('files', blob, 'AFD.txt');
+
+        log('Enviando para MyDhas...');
+        try {
+          const res = await fetch('https://app.mydhas.com.br/api/import-clocking', {
+            method: 'POST',
+            headers: {
+              'Cookie': cookie,
+              'Origin': 'https://app.mydhas.com.br',
+              'Referer': 'https://app.mydhas.com.br/suporte/routines/import-clocking',
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.1 Safari/537.36 Edg/127.0.0.1'
+            },
+            body: formData
+          });
+
+          const responseText = await res.text();
+          let json;
+          try {
+            json = JSON.parse(responseText);
+          } catch (e) {
+            json = responseText;
+          }
+
+          if (res.ok) {
+            log(`Importação concluída com sucesso.`, 'ok');
+            log(`Resposta: ${JSON.stringify(json, null, 2)}`, 'ok');
+          } else {
+            log(`Falha na importação (HTTP ${res.status}): ${responseText}`, 'err');
+          }
+        } catch (e) {
+          log(`Erro ao importar: ${e.message}`, 'err');
+        }
+      }
+
+      // --- Evento do botão Baixar ---
+      btn.addEventListener('click', async () => {
+        resetLog();
+        const hostRaw = root.querySelector('#afd-host').value.trim();
+        const usuario = root.querySelector('#afd-user').value;
+        const senha = root.querySelector('#afd-pass').value;
+
+        if (!hostRaw) {
+          log('Informe o host/IP.', 'err');
+          return;
+        }
+
+        const baseUrl = hostRaw.startsWith('http') ? hostRaw : `${scheme}://${hostRaw}`;
+
+        btn.disabled = true;
+        btn.textContent = 'Executando...';
+
+        try {
+          const session = await login(baseUrl, usuario, senha);
+          log(`Sessão obtida: ${session}`, 'ok');
+
+          let blob = await baixarMetodo1(baseUrl, session);
+          if (!blob) {
+            blob = await baixarMetodo2(baseUrl, session);
+          }
+
+          if (blob) {
+            log('AFD obtido com sucesso.', 'ok');
+            currentBlob = blob;
+            const text = await blob.text();
+            contentPre.textContent = text;
+            contentWrap.style.display = 'block';
+            offerDownload(blob);
+            importSection.style.display = 'block';
+            log('Pronto para importar. Configure os campos do MyDhas e clique em "Enviar para MyDhas".', 'dim');
+          } else {
+            log('Nenhum método retornou arquivo.', 'err');
+          }
+        } catch (e) {
+          log(`Erro: ${e.message}`, 'err');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Baixar AFD';
+        }
+      });
+
+      // --- Evento do botão Importar ---
+      importBtn.addEventListener('click', async () => {
+        if (!currentBlob) {
+          log('Nenhum AFD baixado. Execute o download primeiro.', 'err');
+          return;
+        }
+        importBtn.disabled = true;
+        importBtn.textContent = 'Enviando...';
+        await importToMyDhas(currentBlob);
+        importBtn.disabled = false;
+        importBtn.textContent = 'Enviar para MyDhas';
+      });
+
+    })();
+  </script>
+</body>
+</html>

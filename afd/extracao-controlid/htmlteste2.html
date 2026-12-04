@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download AFD</title>
+  <style>
+    #afd-root {
+      --bg: #0f1512;
+      --panel: #161d19;
+      --line: #2a352f;
+      --text: #e7ece9;
+      --muted: #8ba396;
+      --accent: #3ddc84;
+      --accent-dim: #1f7a4c;
+      --err: #ff6b6b;
+      --mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+      font-family: var(--mono);
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px 16px;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    #afd-root * { box-sizing: border-box; }
+
+    .afd-wrap { max-width: 560px; margin: 0 auto; }
+
+    .afd-eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .afd-title {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+    .afd-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 28px;
+      line-height: 1.5;
+    }
+
+    .afd-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .afd-field { margin-bottom: 14px; }
+    .afd-field:last-child { margin-bottom: 0; }
+    .afd-label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+    .afd-input {
+      width: 100%;
+      background: #0c1210;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .afd-input:focus { border-color: var(--accent-dim); }
+    .afd-row { display: flex; gap: 10px; }
+    .afd-row .afd-field { flex: 1; }
+
+    .afd-scheme {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .afd-chip {
+      font-size: 11px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      cursor: pointer;
+      background: transparent;
+      user-select: none;
+    }
+    .afd-chip.active {
+      border-color: var(--accent-dim);
+      color: var(--accent);
+      background: rgba(61,220,132,0.08);
+    }
+
+    .afd-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #06120a;
+      border: none;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 13px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: filter .15s, transform .05s;
+    }
+    .afd-btn:hover { filter: brightness(1.08); }
+    .afd-btn:active { transform: translateY(1px); }
+    .afd-btn:disabled {
+      background: var(--line);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .afd-log {
+      background: #0a0f0d;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--muted);
+      min-height: 90px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .afd-log .ok { color: var(--accent); }
+    .afd-log .err { color: var(--err); }
+    .afd-log .dim { color: #556158; }
+
+    .afd-log-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin: 20px 0 8px;
+    }
+
+    .afd-content-wrap {
+      background: #0a0f0d;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      max-height: 400px;
+      overflow: auto;
+    }
+    .afd-content {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .afd-note {
+      font-size: 11.5px;
+      color: #6c7c72;
+      line-height: 1.6;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .afd-note code {
+      background: #0c1210;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--muted);
+    }
+
+    .afd-dl {
+      display: none;
+      margin-top: 12px;
+      text-align: center;
+      padding: 10px;
+      border: 1px dashed var(--accent-dim);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .afd-dl.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="afd-root"></div>
+  <script>
+    (function() {
+      const root = document.getElementById('afd-root');
+
+      root.innerHTML = `
+        <div class="afd-wrap">
+          <div class="afd-eyebrow">REP &middot; AFD</div>
+          <h1 class="afd-title">Baixar arquivo AFD</h1>
+          <p class="afd-sub">Conecta ao relógio de ponto na sua rede local e baixa o arquivo fonte de dados (AFD). Autentica via login.fcgi e tenta get_afd.fcgi, com fallback para export_afd.fcgi.</p>
+
+          <div class="afd-panel">
+            <div class="afd-field">
+              <label class="afd-label">Host / IP</label>
+              <input class="afd-input" id="afd-host" placeholder="127.0.0.1" />
+              <div class="afd-scheme">
+                <button type="button" class="afd-chip active" data-scheme="http">http://</button>
+                <button type="button" class="afd-chip" data-scheme="https">https://</button>
+              </div>
+            </div>
+            <div class="afd-row">
+              <div class="afd-field">
+                <label class="afd-label">Login</label>
+                <input class="afd-input" id="afd-user" placeholder="admin" />
+              </div>
+              <div class="afd-field">
+                <label class="afd-label">Senha</label>
+                <input class="afd-input" id="afd-pass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" />
+              </div>
+            </div>
+            <div class="afd-field" style="margin-top:16px;">
+              <button class="afd-btn" id="afd-run">Baixar AFD</button>
+            </div>
+            <a class="afd-dl" id="afd-dl">&#8595; Salvar AFD.txt</a>
+          </div>
+
+          <div class="afd-log-label">Log</div>
+          <div class="afd-log" id="afd-log"><span class="dim">Aguardando execução...</span></div>
+
+          <div class="afd-content-wrap" id="afd-content-wrap" style="display:none;">
+            <div class="afd-log-label">Conteúdo do AFD</div>
+            <pre class="afd-content" id="afd-content"></pre>
+          </div>
+
+          <div class="afd-note">
+            Roda inteiramente no seu navegador — as requisições saem direto do seu computador para o equipamento na rede local, sem passar por nenhum servidor externo. Se o relógio não aceitar as requisições (erro de rede/CORS), é porque o firmware do dispositivo não libera chamadas feitas via navegador; nesse caso use o script Python original a partir da mesma rede.
+          </div>
+        </div>
+      `;
+
+      let scheme = 'http';
+      root.querySelectorAll('.afd-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          root.querySelectorAll('.afd-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          scheme = chip.dataset.scheme;
+        });
+      });
+
+      const logEl = root.querySelector('#afd-log');
+      const dlEl = root.querySelector('#afd-dl');
+      const btn = root.querySelector('#afd-run');
+      const contentWrap = root.querySelector('#afd-content-wrap');
+      const contentPre = root.querySelector('#afd-content');
+
+      function log(msg, cls) {
+        const line = document.createElement('div');
+        if (cls) line.className = cls;
+        line.textContent = msg;
+        if (logEl.querySelector('.dim') && logEl.children.length === 1 && logEl.textContent.includes('Aguardando')) {
+          logEl.innerHTML = '';
+        }
+        logEl.appendChild(line);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function resetLog() {
+        logEl.innerHTML = '';
+        dlEl.classList.remove('show');
+        contentWrap.style.display = 'none';
+        contentPre.textContent = '';
+      }
+
+      async function login(baseUrl, usuario, senha) {
+        log('Tentando autenticação...');
+        const res = await fetch(`${baseUrl}/login.fcgi`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login: usuario, password: senha })
+        });
+        if (!res.ok) {
+          throw new Error(`login.fcgi retornou HTTP ${res.status}`);
+        }
+        const dados = await res.json();
+        if (!dados.session) {
+          throw new Error(`Resposta inesperada: ${JSON.stringify(dados)}`);
+        }
+        return dados.session;
+      }
+
+      async function baixarMetodo1(baseUrl, session) {
+        log('Tentando get_afd.fcgi...');
+        try {
+          const res = await fetch(`${baseUrl}/get_afd.fcgi`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session })
+          });
+          if (!res.ok) {
+            log(`get_afd.fcgi respondeu HTTP ${res.status}`, 'err');
+            return null;
+          }
+          const blob = await res.blob();
+          if (blob.size > 0) return blob;
+          log('get_afd.fcgi retornou vazio.', 'err');
+          return null;
+        } catch (e) {
+          log(`get_afd.fcgi falhou na rede: ${e.message}`, 'err');
+          return null;
+        }
+      }
+
+      async function baixarMetodo2(baseUrl, session) {
+        log('Tentando export_afd.fcgi...');
+        const url = `${baseUrl}/export_afd.fcgi?session=${encodeURIComponent(session)}&mode=671`;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          });
+          if (!res.ok) {
+            log(`export_afd.fcgi respondeu HTTP ${res.status}`, 'err');
+            return null;
+          }
+          const blob = await res.blob();
+          if (blob.size > 0) return blob;
+          log('export_afd.fcgi retornou vazio.', 'err');
+          return null;
+        } catch (e) {
+          log(`export_afd.fcgi falhou na rede: ${e.message}`, 'err');
+          return null;
+        }
+      }
+
+      function offerDownload(blob) {
+        const url = URL.createObjectURL(blob);
+        dlEl.href = url;
+        dlEl.download = 'AFD.txt';
+        dlEl.classList.add('show');
+      }
+
+      btn.addEventListener('click', async () => {
+        resetLog();
+        const hostRaw = root.querySelector('#afd-host').value.trim();
+        const usuario = root.querySelector('#afd-user').value;
+        const senha = root.querySelector('#afd-pass').value;
+
+        if (!hostRaw) {
+          log('Informe o host/IP.', 'err');
+          return;
+        }
+
+        const baseUrl = hostRaw.startsWith('http') ? hostRaw : `${scheme}://${hostRaw}`;
+
+        btn.disabled = true;
+        btn.textContent = 'Executando...';
+
+        try {
+          const session = await login(baseUrl, usuario, senha);
+          log(`Sessão obtida: ${session}`, 'ok');
+
+          let blob = await baixarMetodo1(baseUrl, session);
+          if (blob) {
+            log('AFD obtido via get_afd.fcgi', 'ok');
+            const text = await blob.text();
+            contentPre.textContent = text;
+            contentWrap.style.display = 'block';
+            offerDownload(blob);
+          } else {
+            blob = await baixarMetodo2(baseUrl, session);
+            if (blob) {
+              log('AFD obtido via export_afd.fcgi', 'ok');
+              const text = await blob.text();
+              contentPre.textContent = text;
+              contentWrap.style.display = 'block';
+              offerDownload(blob);
+            } else {
+              log('Nenhum método retornou arquivo.', 'err');
+            }
+          }
+        } catch (e) {
+          log(`Erro: ${e.message}`, 'err');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Baixar AFD';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

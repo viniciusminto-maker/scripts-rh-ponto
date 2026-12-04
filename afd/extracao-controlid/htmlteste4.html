@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Importa AFD com Login Automático</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #0f1512;
+      color: #e7ece9;
+      font-family: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+      padding: 30px 16px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    .sub { color: #8ba396; font-size: 13px; margin-bottom: 28px; }
+    .panel {
+      background: #161d19;
+      border: 1px solid #2a352f;
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: #8ba396;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      background: #0c1210;
+      border: 1px solid #2a352f;
+      color: #e7ece9;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: #1f7a4c; }
+    .field textarea { resize: vertical; min-height: 80px; font-size: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row .field { flex: 1; min-width: 120px; }
+    .chip-group { display: flex; gap: 6px; margin-top: 4px; }
+    .chip {
+      font-size: 11px;
+      padding: 4px 12px;
+      border: 1px solid #2a352f;
+      border-radius: 999px;
+      color: #8ba396;
+      cursor: pointer;
+      background: transparent;
+      user-select: none;
+    }
+    .chip.active { border-color: #1f7a4c; color: #3ddc84; background: rgba(61,220,132,0.08); }
+    .btn {
+      width: 100%;
+      background: #3ddc84;
+      color: #06120a;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn:disabled { background: #2a352f; color: #8ba396; cursor: not-allowed; }
+    .btn.secondary { background: #1f7a4c; color: white; }
+    .btn.danger { background: #ff6b6b; color: #1a0a0a; }
+    .log {
+      background: #0a0f0d;
+      border: 1px solid #2a352f;
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #8ba396;
+      min-height: 90px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .log .ok { color: #3ddc84; }
+    .log .err { color: #ff6b6b; }
+    .log .dim { color: #556158; }
+    .afd-content {
+      background: #0a0f0d;
+      border: 1px solid #2a352f;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 12px;
+      max-height: 300px;
+      overflow: auto;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #8ba396;
+      cursor: pointer;
+    }
+    .checkbox-group input[type="checkbox"] {
+      accent-color: #3ddc84;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+    .hr { margin: 20px 0 16px; border-top: 1px solid #2a352f; }
+    .cookie-status { margin-top: 6px; font-size: 13px; }
+    .cookie-status.ok { color: #3ddc84; }
+    .cookie-status.err { color: #ff6b6b; }
+    .flex-row { display: flex; gap: 10px; }
+    .flex-row .btn { flex: 1; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⬇️ Baixar e Importar AFD</h1>
+  <div class="sub">Conecta ao relógio, baixa o AFD e envia para o MyDhas.</div>
+
+  <div class="panel">
+    <div class="field">
+      <label>Host / IP do relógio</label>
+      <input id="host" placeholder="127.0.0.1" />
+      <div class="chip-group">
+        <button class="chip active" data-scheme="http">http://</button>
+        <button class="chip" data-scheme="https">https://</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Login</label><input id="user" placeholder="admin" /></div>
+      <div class="field"><label>Senha</label><input id="pass" type="password" placeholder="••••••" /></div>
+    </div>
+    <div class="field">
+      <button class="btn" id="btnDownload">Baixar AFD</button>
+    </div>
+    <a id="dlLink" style="display:block;margin-top:8px;color:#3ddc84;text-decoration:none;display:none;">⬇️ Salvar AFD.txt</a>
+
+    <div class="hr"></div>
+
+    <div class="field">
+      <label>Login no MyDhas</label>
+      <div class="row">
+        <div class="field"><label>Usuário</label><input id="mydhasUser" value="usuario@empresa.com.br" /></div>
+        <div class="field"><label>Senha</label><input id="mydhasPass" type="password" placeholder="••••••" /></div>
+      </div>
+      <div class="field"><label>Empresa</label><input id="mydhasCompany" value="suporte" /></div>
+      <div class="flex-row">
+        <button class="btn secondary" id="btnLogin">Login Automático (obter cookie)</button>
+        <button class="btn danger" id="btnManualCookie">Usar cookie manual</button>
+      </div>
+      <div class="cookie-status" id="cookieStatus"></div>
+      <div class="field" style="margin-top:10px;">
+        <label>Cookie (preenchido automaticamente ou cole manualmente)</label>
+        <textarea id="cookieInput" placeholder="session=...; session_chunks=...; webKeys=...; serialNumber=..."></textarea>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Employee IDs (separados por vírgula)</label>
+      <input id="employeeIds" value="13,44,2,7,8,9,10,11,12,14,15,16,23,20,21,22,24,27,43,32,3,4,5,41,17,18,19,26,25,39" />
+    </div>
+    <div class="row">
+      <div class="field"><label>Data Início</label><input id="startDate" type="datetime-local" value="2026-07-01T00:00" /></div>
+      <div class="field"><label>Data Fim</label><input id="endDate" type="datetime-local" value="2026-07-15T00:00" /></div>
+    </div>
+    <div class="field">
+      <label>Opções</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" id="keepClocking" checked /> Marcações</label>
+        <label><input type="checkbox" id="keepActivities" checked /> Atividades</label>
+        <label><input type="checkbox" id="keepSchedules" checked /> Escalas</label>
+        <label><input type="checkbox" id="keepTurnarounds" checked /> Turnos</label>
+        <label><input type="checkbox" id="keepAllowances" checked /> Adicionais</label>
+        <label><input type="checkbox" id="keepParameters" checked /> Parâmetros</label>
+      </div>
+    </div>
+    <div class="field" style="margin-top:16px;">
+      <button class="btn" id="btnImport" style="background:#2d8a4e;color:white;">Enviar para MyDhas</button>
+    </div>
+  </div>
+
+  <div class="log" id="log"><span class="dim">Aguardando ação...</span></div>
+
+  <div id="afdContentWrap" style="display:none;">
+    <div style="margin-top:16px;font-size:11px;color:#8ba396;text-transform:uppercase;letter-spacing:1.5px;">Conteúdo do AFD</div>
+    <pre class="afd-content" id="afdContent"></pre>
+  </div>
+</div>
+
+<script>
+(function(){
+  const logEl = document.getElementById('log');
+  const host = document.getElementById('host');
+  const user = document.getElementById('user');
+  const pass = document.getElementById('pass');
+  const btnDownload = document.getElementById('btnDownload');
+  const btnImport = document.getElementById('btnImport');
+  const btnLogin = document.getElementById('btnLogin');
+  const btnManualCookie = document.getElementById('btnManualCookie');
+  const cookieInput = document.getElementById('cookieInput');
+  const cookieStatus = document.getElementById('cookieStatus');
+  const employeeIds = document.getElementById('employeeIds');
+  const startDate = document.getElementById('startDate');
+  const endDate = document.getElementById('endDate');
+  const dlLink = document.getElementById('dlLink');
+  const afdContentWrap = document.getElementById('afdContentWrap');
+  const afdContent = document.getElementById('afdContent');
+  const mydhasUser = document.getElementById('mydhasUser');
+  const mydhasPass = document.getElementById('mydhasPass');
+  const mydhasCompany = document.getElementById('mydhasCompany');
+
+  let scheme = 'http';
+  let currentBlob = null;
+  let loggedIn = false;
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      scheme = chip.dataset.scheme;
+    });
+  });
+
+  function log(msg, cls) {
+    const line = document.createElement('div');
+    if (cls) line.className = cls;
+    line.textContent = msg;
+    if (logEl.querySelector('.dim') && logEl.children.length === 1) {
+      logEl.innerHTML = '';
+    }
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  // --- Login no MyDhas via fetch (com CORS) ---
+  async function doLogin() {
+    const username = mydhasUser.value.trim();
+    const password = mydhasPass.value;
+    const company = mydhasCompany.value.trim();
+    if (!username || !password || !company) {
+      cookieStatus.textContent = 'Preencha usuário, senha e empresa.';
+      cookieStatus.className = 'cookie-status err';
+      return false;
+    }
+
+    cookieStatus.textContent = 'Autenticando...';
+    cookieStatus.className = 'cookie-status';
+    log('Tentando login no MyDhas...');
+
+    try {
+      // IMPORTANTE: o navegador NUNCA expõe o header Set-Cookie da resposta ao JS
+      // (é um "forbidden response header"), mesmo com CORS liberado. Por isso não dá
+      // pra ler o cookie aqui. A solução é deixar o próprio navegador armazenar o
+      // cookie (com credentials:'include') e reenviá-lo automaticamente depois —
+      // sem nunca precisar manipular o valor manualmente.
+      const res = await fetch('https://app.mydhas.com.br/api/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, company, rememberLogin: true })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      loggedIn = true;
+      cookieStatus.textContent = '✅ Login OK! Sessão ativa no navegador (cookie gerenciado automaticamente).';
+      cookieStatus.className = 'cookie-status ok';
+      log('Login bem-sucedido. O navegador vai enviar o cookie de sessão automaticamente nas próximas requisições.', 'ok');
+      return true;
+    } catch (e) {
+      cookieStatus.textContent = `❌ Falha no login: ${e.message}`;
+      cookieStatus.className = 'cookie-status err';
+      log(`Erro: ${e.message}`, 'err');
+      if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')) {
+        log('Provavelmente bloqueado por CORS. O servidor precisa responder Access-Control-Allow-Origin com a origem exata (não "*") e Access-Control-Allow-Credentials: true para aceitar credentials:"include".', 'err');
+      }
+      return false;
+    }
+  }
+
+  // --- "Já estou logado" (se você já tem sessão ativa no MyDhas em outra aba) ---
+  btnManualCookie.addEventListener('click', () => {
+    loggedIn = true;
+    cookieStatus.textContent = '✅ Assumindo sessão já ativa no navegador (cookie enviado automaticamente).';
+    cookieStatus.className = 'cookie-status ok';
+    log('Marcado como logado. Nota: navegadores bloqueiam definir o header "Cookie" manualmente por segurança, então colar um cookie aqui não tem efeito — isso só funciona se você já estiver de fato logado no app.mydhas.com.br nesta mesma sessão de navegador.', 'dim');
+  });
+
+  // --- Botão Login Automático ---
+  btnLogin.addEventListener('click', async () => {
+    btnLogin.disabled = true;
+    btnLogin.textContent = 'Logando...';
+    await doLogin();
+    btnLogin.disabled = false;
+    btnLogin.textContent = 'Login Automático (obter cookie)';
+  });
+
+  // --- Baixar AFD ---
+  btnDownload.addEventListener('click', async () => {
+    const hostRaw = host.value.trim();
+    const usuario = user.value;
+    const senha = pass.value;
+    if (!hostRaw) { log('Informe o host/IP.', 'err'); return; }
+    const baseUrl = hostRaw.startsWith('http') ? hostRaw : `${scheme}://${hostRaw}`;
+
+    btnDownload.disabled = true;
+    btnDownload.textContent = 'Baixando...';
+    log('Autenticando no relógio...');
+
+    try {
+      const resLogin = await fetch(`${baseUrl}/login.fcgi`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ login: usuario, password: senha })
+      });
+      if (!resLogin.ok) throw new Error(`login.fcgi HTTP ${resLogin.status}`);
+      const data = await resLogin.json();
+      if (!data.session) throw new Error('Sessão não obtida.');
+      const session = data.session;
+      log(`Sessão obtida: ${session}`, 'ok');
+
+      let blob = null;
+      try {
+        const res = await fetch(`${baseUrl}/get_afd.fcgi`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session })
+        });
+        if (res.ok) blob = await res.blob();
+      } catch (e) {}
+
+      if (!blob || blob.size === 0) {
+        log('Tentando export_afd.fcgi...', 'dim');
+        const url = `${baseUrl}/export_afd.fcgi?session=${encodeURIComponent(session)}&mode=671`;
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        if (res.ok) blob = await res.blob();
+      }
+
+      if (blob && blob.size > 0) {
+        log(`AFD obtido (${blob.size} bytes).`, 'ok');
+        currentBlob = blob;
+        const text = await blob.text();
+        afdContent.textContent = text;
+        afdContentWrap.style.display = 'block';
+        const url = URL.createObjectURL(blob);
+        dlLink.href = url;
+        dlLink.download = 'AFD.txt';
+        dlLink.style.display = 'block';
+        dlLink.textContent = '⬇️ Salvar AFD.txt';
+        log('AFD baixado. Agora faça login no MyDhas e envie.', 'dim');
+      } else {
+        log('Nenhum AFD retornado.', 'err');
+      }
+    } catch (e) {
+      log(`Erro: ${e.message}`, 'err');
+    } finally {
+      btnDownload.disabled = false;
+      btnDownload.textContent = 'Baixar AFD';
+    }
+  });
+
+  // --- Importar ---
+  btnImport.addEventListener('click', async () => {
+    if (!loggedIn) {
+      cookieStatus.textContent = '⚠️ Faça login primeiro (ou clique em "Já estou logado" se a sessão já está ativa).';
+      cookieStatus.className = 'cookie-status err';
+      log('Nenhuma sessão ativa.', 'err');
+      return;
+    }
+
+    if (!currentBlob) {
+      log('Nenhum AFD baixado. Baixe primeiro.', 'err');
+      return;
+    }
+
+    const ids = employeeIds.value.split(',').map(s => s.trim()).filter(s => s);
+    if (ids.length === 0) { log('Informe pelo menos um ID.', 'err'); return; }
+
+    const start = startDate.value;
+    const end = endDate.value;
+    if (!start || !end) { log('Informe datas.', 'err'); return; }
+
+    const form = new FormData();
+    ids.forEach(id => form.append('employeeIds', id));
+    form.append('keepClocking', document.getElementById('keepClocking').checked ? 'true' : 'false');
+    form.append('keepActivities', document.getElementById('keepActivities').checked ? 'true' : 'false');
+    form.append('keepSchedules', document.getElementById('keepSchedules').checked ? 'true' : 'false');
+    form.append('keepTurnarounds', document.getElementById('keepTurnarounds').checked ? 'true' : 'false');
+    form.append('keepAllowances', document.getElementById('keepAllowances').checked ? 'true' : 'false');
+    form.append('keepParameters', document.getElementById('keepParameters').checked ? 'true' : 'false');
+    form.append('startDate', start + ':00');
+    form.append('endDate', end + ':00');
+    form.append('importFromFile', 'true');
+    form.append('importFromEquipment', 'false');
+    form.append('files', currentBlob, 'AFD.txt');
+
+    btnImport.disabled = true;
+    btnImport.textContent = 'Enviando...';
+    log('Enviando para MyDhas...');
+
+    try {
+      // Sem header 'Cookie' manual: navegadores bloqueiam isso por segurança.
+      // 'Origin' e 'Referer' também são "forbidden headers" definidos pelo próprio
+      // navegador, não podem ser setados via JS — removidos daqui.
+      const res = await fetch('https://app.mydhas.com.br/api/import-clocking', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Accept': '*/*' },
+        body: form
+      });
+      const text = await res.text();
+      let json;
+      try { json = JSON.parse(text); } catch (e) { json = text; }
+
+      if (res.ok) {
+        log(`✅ Importação concluída!`, 'ok');
+        log(`Resposta: ${JSON.stringify(json, null, 2)}`, 'ok');
+      } else {
+        log(`❌ Falha (${res.status}): ${text}`, 'err');
+      }
+    } catch (e) {
+      log(`Erro: ${e.message}`, 'err');
+    } finally {
+      btnImport.disabled = false;
+      btnImport.textContent = 'Enviar para MyDhas';
+    }
+  });
+})();
+</script>
+</body>
+</html>

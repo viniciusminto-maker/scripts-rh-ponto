@@ -1,0 +1,30 @@
+{
+  "devices": [
+    {
+      "id": "device_1",
+      "description": "REP_01",
+      "ip": "http://127.0.0.1",
+      "user": "admin",
+      "password": "admin"
+    }
+  ],
+  "mydhas": {
+    "username": "usuario@empresa.com.br",
+    "password": "SUA_SENHA_AQUI",
+    "company": "suporte"
+  },
+  "database": {
+    "server": "localhost,1433",
+    "database": "MEU_BANCO",
+    "username": "suporte",
+    "password": "SUA_SENHA_AQUI"
+  },
+  "general": {
+    "pause_between": 0.3,
+    "timeout": 15
+  },
+  "auto_sync": {
+    "enabled": false,
+    "interval_hours": 1
+  }
+}

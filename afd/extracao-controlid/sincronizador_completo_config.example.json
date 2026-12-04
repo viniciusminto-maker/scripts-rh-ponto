@@ -1,0 +1,44 @@
+{
+  "devices": [
+    {
+      "id": "device_1",
+      "description": "REP_01",
+      "ip": "http://127.0.0.1",
+      "user": "admin",
+      "password": "SUA_SENHA_AQUI"
+    }
+  ],
+  "mydhas": {
+    "username": "usuario@empresa.com.br",
+    "password": "SUA_SENHA_AQUI",
+    "company": "suporte"
+  },
+  "database": {
+    "server": "localhost,1433",
+    "database": "MEU_BANCO",
+    "username": "suporte",
+    "password": "SUA_SENHA_AQUI",
+    "driver": ""
+  },
+  "import": {
+    "start_date": "2026-08-01T00:00:00",
+    "end_date": "2026-08-31T23:59:59",
+    "keep_clocking": true,
+    "keep_activities": true,
+    "keep_schedules": true,
+    "keep_turnarounds": true,
+    "keep_allowances": true,
+    "keep_parameters": true
+  },
+  "auto_sync": {
+    "enabled": false,
+    "interval_hours": 1
+  },
+  "general": {
+    "batch_size": 50,
+    "pause_between": 0.3,
+    "timeout": 15,
+    "max_id_scan": 2000,
+    "max_consecutive_fails": 30
+  }
+}
